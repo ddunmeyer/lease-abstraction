@@ -5,7 +5,7 @@ us-east-1 with resource prefix `lease-dev`.
 
 ---
 
-## 1. The 60-second summary
+## 1. Summary
 
 > Commercial lease PDFs go into a **quarantine S3 bucket**. **GuardDuty Malware Protection for S3** scans each
 > one and tags it. A bucket policy makes the file unreadable unless that tag says `NO_THREATS_FOUND`, and only
@@ -33,12 +33,12 @@ us-east-1 with resource prefix `lease-dev`.
 |---|---|---|
 | AWS credentials | Confirmed which identity and account the CLI was using with `aws sts get-caller-identity` (one profile's SSO session had expired). | Pinned a named profile with `AWS_PROFILE` for every command. |
 | Nova Pro access | Model `amazon.nova-pro-v1:0` ACTIVE and AUTHORIZED. | Made a real 10-token test call (replied "OK."), not just a listing check. |
-| Bucket names | S3 names are global. `lease-dev-quarantine/documents/work` were all free (HeadBucket 404 = free, 403 = taken). | Used the exact names from the spec. |
+| Bucket names | S3 names are global. `lease-dev-quarantine/documents/work` were all free (HeadBucket 404 = free, 403 = taken). | Used those names. |
 | CDK bootstrap | Not bootstrapped (`CDKToolkit` stack missing). | Ran `cdk bootstrap` right before the first deploy. |
 | Existing GuardDuty | Another project already had a malware plan on a different bucket. | Read that plan's IAM role policy and used it as the template for the new role, so the permissions were known to work. One plan per bucket means no conflict. |
 
-**Talking point:** check the things that block a deploy (credentials, model access, global names, bootstrap)
-before building, not halfway through.
+**Lesson:** check the things that block a deploy (credentials, model access, global names, bootstrap) before
+building, not halfway through.
 
 ---
 
@@ -80,7 +80,7 @@ before building, not halfway through.
 - **Only 7 types are masked**: SSN, BANK_ACCOUNT_NUMBER, BANK_ROUTING, ITIN, DRIVER_ID, PASSPORT_NUMBER,
   CREDIT_DEBIT_NUMBER. NAME and ADDRESS are deliberately left alone.
 - **EINs:** Comprehend has no EIN type, so a regex masks `NN-NNNNNNN` → `[TAX_ID]`. Without this, any lease
-  listing a company's EIN would always be blocked by step 5. This was approved during planning.
+  listing a company's EIN would always be blocked by step 5.
 - **Raw text is deleted right away:** the masked copy is written first, then the raw file is deleted. The
   work bucket is **unversioned**, so the delete is real. A 1-day lifecycle on `raw/` is the safety net.
 
@@ -228,7 +228,7 @@ Each of these was caught by testing, not assumed.
 
 9. **Email subscriptions would be dropped by a plain deploy.** Emails were first passed with `-c` on the
    command line, so a later `cdk deploy` without them would have *removed* the subscriptions. They are now
-   saved in `cdk.json` context.
+   read from a git-ignored `alerts.local.json`, so they persist and stay out of the repository.
 
 10. **Harmless noise:** jsii prints an `ENOTEMPTY ... jsii-kernel` error on exit on Windows. It is a temp-folder
     cleanup race in the CDK runtime and doesn't affect synth or deploy.
@@ -351,8 +351,8 @@ Re-run after the bucket-policy fix: passed again.
 - **Small eval set** (5 leases). Next: 50–100 real, redacted leases, plus per-field precision/recall.
 - **Demo app auth** uses local IAM credentials. For production: host it behind Cognito or SSO, keeping the
   IAM-authenticated API.
-- **No dead-letter queues** on the EventBridge targets and no X-Ray tracing yet. Also no CI pipeline or cdk-nag
-  check.
+- **No dead-letter queues** on the EventBridge targets and no X-Ray tracing yet. CI runs the unit tests and
+  synthesizes the stack, but has no cdk-nag check.
 - **Textract retains job results for 7 days** (AWS behaviour); no output bucket is used.
 - **Single stack** for simplicity. In production, split stateful resources (buckets, table, key) from compute.
 
@@ -396,7 +396,7 @@ are skipped and recorded.
 - DynamoDB stores fields extracted from masked text only.
 
 **What would you change for production?**
-See section 7: real labelled eval set, CI with cdk-nag, DLQs and tracing, Cognito/SSO for the UI, split stacks.
+See section 7: real labelled eval set, cdk-nag in CI, DLQs and tracing, Cognito/SSO for the UI, split stacks.
 
 ---
 
@@ -407,9 +407,9 @@ $env:AWS_PROFILE = '<your-profile>'
 .\.venv\Scripts\streamlit run streamlit_app\app.py        # http://localhost:8501
 ```
 
-1. **Upload & track** → click **Run** next to *Office lease* (or drag in any PDF). Watch the 7-step tracker go from Uploaded to Approved in about 20 s, then point at the key facts and the scheduled alert dates.
+1. **Upload & track** → click **Run** next to *Office lease* (or drag in any PDF). Watch the 7-step tracker go from Uploaded to Approved in about 20 s, with the key facts and the scheduled alert dates shown below it.
 2. **Review queue** → lease 05 (Crescent) is waiting, with red low-confidence fields. Type a bad date first to show
-   the live check disabling Approve, then fill in the dates (`YYYY-MM-DD`) and rent → **Approve**. Point out the 90/30-day alert dates in the success message.
+   the live check disabling Approve, then fill in the dates (`YYYY-MM-DD`) and rent → **Approve**. The success message shows the 90/30-day alert dates.
 3. **Lease portfolio** → the deadline countdown cards and the table with deadlines and alert dates. Pick a lease under Lease detail and open "Correct this lease" to change a deadline
    and show the alerts move.
 4. Terminal: `.\.venv\Scripts\python scripts\eicar_test.py` shows the 4 PASS lines.
