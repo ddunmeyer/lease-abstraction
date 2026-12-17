@@ -420,7 +420,7 @@ Running `scripts\eval.py` again re-uploads all 5 samples, so it adds new rows an
 minute.
 
 ### UI redesign (2026-12-09)
-- **Branding:** black brand header with a logo slot and "Demo by David Dunmeyer".
+- **Branding:** black brand header with a bold **EMG** wordmark and "Demo by David Dunmeyer".
 - **Summary cards:** live KPI cards for approved, awaiting review, in pipeline and stopped safely.
 - **Upload page:** one-click sample runs, a 7-step live pipeline tracker, and a "what happens to your file" panel.
 - **Review queue:** split-pane layout with confidence bars, live date validation, and edited / flagged states.

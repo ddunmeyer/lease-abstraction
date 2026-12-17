@@ -1,7 +1,7 @@
 """Lease Abstraction Demo (run from the project root: `streamlit run streamlit_app/app.py`).
 
-Logo: save the official logo file as streamlit_app/assets/logo.svg (or logo.png). It appears in the header
-and sidebar automatically; until then the header shows the company name as plain text.
+Logo: the header shows a large bold "EMG" wordmark. To use an image instead, save it as
+streamlit_app/assets/logo.svg (or logo.png); it then appears in the header and sidebar automatically.
 """
 import pathlib
 import sys

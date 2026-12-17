@@ -12,7 +12,7 @@ RED, BLACK, WHITE, LIGHT, MID = "#E30613", "#000000", "#FFFFFF", "#F2F2F2", "#6E
 GREEN, AMBER = "#1E7B34", "#B86E00"
 AUTHOR = "David Dunmeyer"
 ASSETS = pathlib.Path(__file__).resolve().parents[1] / "assets"
-LOGO_NAMES = ("logo.svg", "logo.png", "jll-logo.svg", "jll-logo.png")
+LOGO_NAMES = ("logo.svg", "logo.png")
 
 STATUS = {
     "UPLOADED": ("Uploaded", MID, "Waiting for the upload to register"),
@@ -53,7 +53,9 @@ CSS = f"""
                        border-radius: 50%; background: radial-gradient(circle, rgba(227,6,19,.35), rgba(227,6,19,0) 70%); }}
   .lad-brand {{ display: flex; align-items: center; gap: 18px; z-index: 1; }}
   .lad-brand img {{ height: 34px; width: auto; display: block; }}
-  .lad-wordmark {{ font-weight: 800; font-size: 1.35rem; letter-spacing: .5px; color: #fff; }}
+  .lad-monogram {{ font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+                   font-weight: 800; font-size: 3rem; line-height: 1; letter-spacing: -1px; color: #fff; display: block;
+                   padding: 0 4px; text-shadow: 0 2px 10px rgba(227,6,19,.45); }}
   .lad-divider {{ width: 1px; height: 38px; background: rgba(255,255,255,.28); }}
   .lad-title {{ font-size: 1.32rem; font-weight: 700; line-height: 1.15; color: #fff; margin: 0; }}
   .lad-sub {{ font-size: .83rem; color: #C9C9C9; margin-top: 3px; }}
@@ -209,8 +211,8 @@ def _logo_data_uri(path: str, mtime: float) -> str:
 def brand_html() -> str:
     p = logo_path()
     if p:
-        return f'<img src="{_logo_data_uri(str(p), p.stat().st_mtime)}" alt="JLL logo"/>'
-    return '<span class="lad-wordmark">JLL</span>'  # plain-text fallback until the official logo file is added
+        return f'<img src="{_logo_data_uri(str(p), p.stat().st_mtime)}" alt="Logo"/>'
+    return '<span class="lad-monogram" aria-label="EMG">EMG</span>'  # bold "EMG" wordmark
 
 
 def apply(page: str, identity: str = "", region: str = "us-east-1") -> None:

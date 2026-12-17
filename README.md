@@ -16,8 +16,8 @@ before each renewal notice deadline**, the date that actually costs money when i
 
 ![Upload & track page: live pipeline tracker and summary cards](docs/images/upload.png)
 
-> **Demo project.** Built by David Dunmeyer as an independent demo. It is not affiliated with or endorsed by JLL
-> or any other company, and no third-party logo is included. All leases in `samples/` are synthetic: every name,
+> **Demo project.** Built by David Dunmeyer as an independent demo, branded **EMG**. It is not affiliated with or
+> endorsed by any other company, and no third-party logo is included. All leases in `samples/` are synthetic: every name,
 > address and number is made up.
 
 ## Highlights
