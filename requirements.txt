@@ -1,0 +1,11 @@
+# CDK app
+aws-cdk-lib>=2.200.0
+constructs>=10.0.0
+# Streamlit app, scripts and tests
+boto3
+requests
+streamlit>=1.40
+pandas
+reportlab
+pillow
+pytest

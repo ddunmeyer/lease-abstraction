@@ -1,0 +1,51 @@
+{
+  "file": "lease_06_maplegrove.pdf",
+  "expectedStatus": [
+    "APPROVED"
+  ],
+  "expectedMasked": [],
+  "fields": {
+    "tenant": {
+      "text": "Maple Grove Veterinary Clinic, PLLC"
+    },
+    "landlord": {
+      "text": "Fox River Retail Center, LLC"
+    },
+    "property_address": {
+      "text": "2750 Randall Road, Suite 4, Geneva, IL 60134"
+    },
+    "lease_start_date": {
+      "date": "2026-02-01"
+    },
+    "lease_end_date": {
+      "date": "2031-01-31"
+    },
+    "base_rent": {
+      "money": 8400.0
+    },
+    "rent_escalation": {
+      "keywords": [
+        "3\\s?%|three percent",
+        "annual|anniversary|each year"
+      ]
+    },
+    "security_deposit": {
+      "money": 16800.0
+    },
+    "renewal_option": {
+      "keywords": [
+        "(5|five)[- ]?year",
+        "one|1|single"
+      ]
+    },
+    "renewal_notice_deadline": {
+      "date": "2030-07-31"
+    },
+    "termination_rights": {
+      "keywords": [
+        "2029",
+        "(6|six)[- ]?month|fee"
+      ]
+    }
+  }
+}

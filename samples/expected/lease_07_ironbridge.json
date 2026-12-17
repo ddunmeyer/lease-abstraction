@@ -1,0 +1,27 @@
+{
+  "file": "lease_07_ironbridge.pdf",
+  "expectedStatus": [
+    "PENDING_REVIEW"
+  ],
+  "expectedMasked": [],
+  "fields": {
+    "tenant": {
+      "text": "Ironbridge Fitness Studios, Inc."
+    },
+    "lease_start_date": {
+      "date": "2026-04-01"
+    },
+    "lease_end_date": {
+      "date": "2031-03-31"
+    },
+    "base_rent": {
+      "money": 14450.0
+    },
+    "security_deposit": {
+      "low_confidence": true
+    },
+    "renewal_notice_deadline": {
+      "low_confidence": true
+    }
+  }
+}

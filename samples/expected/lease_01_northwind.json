@@ -1,0 +1,51 @@
+{
+  "file": "lease_01_northwind.pdf",
+  "expectedStatus": [
+    "APPROVED"
+  ],
+  "expectedMasked": [],
+  "fields": {
+    "tenant": {
+      "text": "Northwind Dental Group, LLC"
+    },
+    "landlord": {
+      "text": "Lakeview Commons Holdings LP"
+    },
+    "property_address": {
+      "text": "1450 Meridian Parkway, Suite 210, Schaumburg, IL 60173"
+    },
+    "lease_start_date": {
+      "date": "2025-01-01"
+    },
+    "lease_end_date": {
+      "date": "2029-12-31"
+    },
+    "base_rent": {
+      "money": 12500.0
+    },
+    "rent_escalation": {
+      "keywords": [
+        "3\\s?%|three percent",
+        "annual|anniversary|each year"
+      ]
+    },
+    "security_deposit": {
+      "money": 25000.0
+    },
+    "renewal_option": {
+      "keywords": [
+        "(5|five)[- ]?year",
+        "one|1|single"
+      ]
+    },
+    "renewal_notice_deadline": {
+      "date": "2029-06-30"
+    },
+    "termination_rights": {
+      "keywords": [
+        "2027",
+        "(9|nine)[- ]?month|fee"
+      ]
+    }
+  }
+}

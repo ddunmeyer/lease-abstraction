@@ -1,0 +1,540 @@
+{
+  "StartAt": "Prepare scan result",
+  "States": {
+    "Prepare scan result": {
+      "Next": "Scan result?",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "Bad scan event"
+        }
+      ],
+      "Type": "Task",
+      "Resource": "${preparefnF3C791D3}"
+    },
+    "Scan result?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.scanResult",
+          "StringEquals": "NO_THREATS_FOUND",
+          "Next": "Copy to documents bucket"
+        },
+        {
+          "Variable": "$.scanResult",
+          "StringEquals": "THREATS_FOUND",
+          "Next": "Set INFECTED"
+        }
+      ],
+      "Default": "Set SCAN_FAILED"
+    },
+    "Set SCAN_FAILED": {
+      "Next": "Stopped: scan failed (file stays locked)",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        }
+      ],
+      "Type": "Task",
+      "ResultPath": null,
+      "Resource": "${setstatusfn8925EDDE}",
+      "Parameters": {
+        "leaseId.$": "$.leaseId",
+        "status": "SCAN_FAILED",
+        "reason.$": "$.scanResult",
+        "notify": "security"
+      }
+    },
+    "Stopped: scan failed (file stays locked)": {
+      "Type": "Succeed"
+    },
+    "Copy to documents bucket": {
+      "Next": "Start Textract",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        },
+        {
+          "ErrorEquals": [
+            "ClientError"
+          ],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Set FAILED"
+        }
+      ],
+      "Type": "Task",
+      "Resource": "${copytodocumentsfnFCF8B21D}"
+    },
+    "Start Textract": {
+      "Next": "Wait for Textract",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        },
+        {
+          "ErrorEquals": [
+            "ProvisionedThroughputExceededException",
+            "ThrottlingException",
+            "LimitExceededException",
+            "ClientError"
+          ],
+          "IntervalSeconds": 15,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Set FAILED"
+        }
+      ],
+      "Type": "Task",
+      "Resource": "${textractstartfn49031010}"
+    },
+    "Wait for Textract": {
+      "Type": "Wait",
+      "Seconds": 10,
+      "Next": "Check Textract"
+    },
+    "Textract finished?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.textractStatus",
+          "StringEquals": "IN_PROGRESS",
+          "Next": "Wait for Textract"
+        }
+      ],
+      "Default": "Mask PII (Comprehend)"
+    },
+    "Check Textract": {
+      "Next": "Textract finished?",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        },
+        {
+          "ErrorEquals": [
+            "ProvisionedThroughputExceededException",
+            "ThrottlingException",
+            "ClientError"
+          ],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Set FAILED"
+        }
+      ],
+      "Type": "Task",
+      "Resource": "${textractcheckfn229D055A}"
+    },
+    "Set FAILED": {
+      "Next": "Pipeline failed",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        }
+      ],
+      "Type": "Task",
+      "ResultPath": null,
+      "Resource": "${setstatusfn8925EDDE}",
+      "Parameters": {
+        "leaseId.$": "$.leaseId",
+        "status": "FAILED",
+        "reason.$": "$.error.Error",
+        "notify": "security"
+      }
+    },
+    "Mask PII (Comprehend)": {
+      "Next": "Regex PII backstop",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        },
+        {
+          "ErrorEquals": [
+            "ClientError"
+          ],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Set FAILED"
+        }
+      ],
+      "Type": "Task",
+      "Resource": "${maskpiifn6F4EBD95}"
+    },
+    "Regex PII backstop": {
+      "Next": "PII left after masking?",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Set FAILED"
+        }
+      ],
+      "Type": "Task",
+      "Resource": "${piiregexcheckfn4C995B39}"
+    },
+    "PII left after masking?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.piiFound",
+          "BooleanEquals": true,
+          "Next": "Set BLOCKED_PII (regex)"
+        }
+      ],
+      "Default": "Extract fields (Bedrock)"
+    },
+    "Extract fields (Bedrock)": {
+      "Next": "Guardrail outcome",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        },
+        {
+          "ErrorEquals": [
+            "States.TaskFailed"
+          ],
+          "IntervalSeconds": 20,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Set FAILED"
+        }
+      ],
+      "Type": "Task",
+      "Resource": "${extractfieldsfn3446E403}"
+    },
+    "Guardrail outcome": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.outcome",
+          "StringEquals": "GUARDRAIL_PII",
+          "Next": "Set BLOCKED_PII (guardrail)"
+        },
+        {
+          "Variable": "$.outcome",
+          "StringEquals": "GUARDRAIL_INJECTION",
+          "Next": "Set BLOCKED_INJECTION"
+        }
+      ],
+      "Default": "All fields >= 0.85?"
+    },
+    "All fields >= 0.85?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.allHigh",
+          "BooleanEquals": true,
+          "Next": "Auto-approve"
+        }
+      ],
+      "Default": "Set PENDING_REVIEW"
+    },
+    "Set PENDING_REVIEW": {
+      "Next": "Waiting for reviewer",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        }
+      ],
+      "Type": "Task",
+      "ResultPath": null,
+      "Resource": "${setstatusfn8925EDDE}",
+      "Parameters": {
+        "leaseId.$": "$.leaseId",
+        "status": "PENDING_REVIEW",
+        "reason": "LOW_CONFIDENCE",
+        "notify": "reviewer"
+      }
+    },
+    "Waiting for reviewer": {
+      "Type": "Succeed"
+    },
+    "Auto-approve": {
+      "Next": "Approved",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Set FAILED"
+        }
+      ],
+      "Type": "Task",
+      "Resource": "${autoapprovefnE1C6F74E}"
+    },
+    "Approved": {
+      "Type": "Succeed"
+    },
+    "Set BLOCKED_PII (guardrail)": {
+      "Next": "Stopped: guardrail PII",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        }
+      ],
+      "Type": "Task",
+      "ResultPath": null,
+      "Resource": "${setstatusfn8925EDDE}",
+      "Parameters": {
+        "leaseId.$": "$.leaseId",
+        "status": "BLOCKED_PII",
+        "reason": "GUARDRAIL_PII",
+        "notify": "security"
+      }
+    },
+    "Stopped: guardrail PII": {
+      "Type": "Succeed"
+    },
+    "Set BLOCKED_INJECTION": {
+      "Next": "Stopped: prompt injection",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        }
+      ],
+      "Type": "Task",
+      "ResultPath": null,
+      "Resource": "${setstatusfn8925EDDE}",
+      "Parameters": {
+        "leaseId.$": "$.leaseId",
+        "status": "BLOCKED_INJECTION",
+        "reason": "GUARDRAIL_PROMPT_ATTACK",
+        "notify": "security"
+      }
+    },
+    "Stopped: prompt injection": {
+      "Type": "Succeed"
+    },
+    "Set BLOCKED_PII (regex)": {
+      "Next": "Stopped: PII found after masking",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        }
+      ],
+      "Type": "Task",
+      "ResultPath": null,
+      "Resource": "${setstatusfn8925EDDE}",
+      "Parameters": {
+        "leaseId.$": "$.leaseId",
+        "status": "BLOCKED_PII",
+        "reason.$": "States.Format('REGEX:{}', $.piiTypes)",
+        "notify": "security"
+      }
+    },
+    "Stopped: PII found after masking": {
+      "Type": "Succeed"
+    },
+    "Pipeline failed": {
+      "Type": "Fail",
+      "Error": "LeasePipelineError"
+    },
+    "Set INFECTED": {
+      "Next": "Stopped: infected (file stays locked)",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ClientExecutionTimeoutException",
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 6,
+          "BackoffRate": 2
+        }
+      ],
+      "Type": "Task",
+      "ResultPath": null,
+      "Resource": "${setstatusfn8925EDDE}",
+      "Parameters": {
+        "leaseId.$": "$.leaseId",
+        "status": "INFECTED",
+        "reason": "THREATS_FOUND",
+        "notify": "security"
+      }
+    },
+    "Stopped: infected (file stays locked)": {
+      "Type": "Succeed"
+    },
+    "Bad scan event": {
+      "Type": "Fail",
+      "Error": "BadEvent"
+    }
+  },
+  "TimeoutSeconds": 3600
+}

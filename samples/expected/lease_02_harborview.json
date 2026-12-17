@@ -1,0 +1,49 @@
+{
+  "file": "lease_02_harborview.pdf",
+  "expectedStatus": [
+    "APPROVED"
+  ],
+  "expectedMasked": [],
+  "fields": {
+    "tenant": {
+      "text": "Harborview Analytics, Inc."
+    },
+    "landlord": {
+      "text": "Granite Ridge Office Partners, LLC"
+    },
+    "property_address": {
+      "text": "200 West Adams Street, Suite 1800, Chicago, IL 60606"
+    },
+    "lease_start_date": {
+      "date": "2024-04-01"
+    },
+    "lease_end_date": {
+      "date": "2034-03-31"
+    },
+    "base_rent": {
+      "money": 48750.0
+    },
+    "rent_escalation": {
+      "keywords": [
+        "2\\.5\\s?%|two and one-half"
+      ]
+    },
+    "security_deposit": {
+      "money": 146250.0
+    },
+    "renewal_option": {
+      "keywords": [
+        "two|2",
+        "(5|five)[- ]?year"
+      ]
+    },
+    "renewal_notice_deadline": {
+      "date": "2033-03-31"
+    },
+    "termination_rights": {
+      "keywords": [
+        "(no|none|not)\\b"
+      ]
+    }
+  }
+}

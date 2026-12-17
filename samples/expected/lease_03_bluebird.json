@@ -1,0 +1,51 @@
+{
+  "file": "lease_03_bluebird.pdf",
+  "expectedStatus": [
+    "APPROVED",
+    "PENDING_REVIEW"
+  ],
+  "expectedMasked": [
+    "SSN"
+  ],
+  "fields": {
+    "tenant": {
+      "text": "Bluebird Bakery & Cafe LLC"
+    },
+    "landlord": {
+      "text": "Oak Street Retail Partners LP"
+    },
+    "property_address": {
+      "text": "915 Oak Street, Unit B, Evanston, IL 60201"
+    },
+    "lease_start_date": {
+      "date": "2022-09-01"
+    },
+    "lease_end_date": {
+      "date": "2027-08-31"
+    },
+    "base_rent": {
+      "money": 6200.0
+    },
+    "rent_escalation": {
+      "keywords": [
+        "3\\s?%|three percent"
+      ]
+    },
+    "security_deposit": {
+      "money": 12400.0
+    },
+    "renewal_option": {
+      "keywords": [
+        "(5|five)[- ]?year"
+      ]
+    },
+    "renewal_notice_deadline": {
+      "date": "2027-02-28"
+    },
+    "termination_rights": {
+      "keywords": [
+        "(no|none|not)\\b"
+      ]
+    }
+  }
+}

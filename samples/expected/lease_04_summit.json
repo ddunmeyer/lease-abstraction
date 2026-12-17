@@ -1,0 +1,49 @@
+{
+  "file": "lease_04_summit.pdf",
+  "expectedStatus": [
+    "APPROVED",
+    "PENDING_REVIEW"
+  ],
+  "expectedMasked": [],
+  "fields": {
+    "tenant": {
+      "text": "Summit Physical Therapy, P.C."
+    },
+    "landlord": {
+      "text": "Prairie Point Medical Center LLC"
+    },
+    "property_address": {
+      "text": "3100 Prairie Point Drive, Suite 105, Naperville, IL 60564"
+    },
+    "lease_start_date": {
+      "date": "2025-07-01"
+    },
+    "lease_end_date": {
+      "date": "2032-06-30"
+    },
+    "base_rent": {
+      "money": 9875.0
+    },
+    "rent_escalation": {
+      "keywords": [
+        "3\\s?%|three percent"
+      ]
+    },
+    "security_deposit": {
+      "money": 19750.0
+    },
+    "renewal_option": {
+      "keywords": [
+        "(5|five)[- ]?year"
+      ]
+    },
+    "renewal_notice_deadline": {
+      "date": "2031-06-30"
+    },
+    "termination_rights": {
+      "keywords": [
+        "(no|none|not)\\b"
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "file": "lease_05_crescent.pdf",
+  "expectedStatus": [
+    "PENDING_REVIEW"
+  ],
+  "expectedMasked": [],
+  "fields": {
+    "tenant": {
+      "text": "Crescent Logistics Group"
+    },
+    "lease_start_date": {
+      "low_confidence": true
+    },
+    "base_rent": {
+      "low_confidence": true
+    },
+    "renewal_notice_deadline": {
+      "low_confidence": true
+    }
+  }
+}

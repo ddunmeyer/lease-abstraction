@@ -1,0 +1,14 @@
+.venv/
+cdk.out/
+__pycache__/
+*.pyc
+.pytest_cache/
+inbox/
+.claude/settings.local.json
+.streamlit/secrets.toml
+.env
+*.log
+# local-only: alert emails, personal notes, editor/agent settings
+alerts.local.json
+docs/BUILD_AND_TEST_NOTES.md
+.claude/
