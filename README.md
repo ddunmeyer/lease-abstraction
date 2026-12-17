@@ -97,6 +97,10 @@ page out of range, missing values.
 | ![Review queue with flagged fields](docs/images/review.png) | ![Lease portfolio with renewal countdowns](docs/images/portfolio.png) |
 | Low-confidence fields are flagged red with a confidence bar and page number. Dates are checked as you type, and **Approve** stays disabled until they are valid. | Countdown cards for the next renewal notice deadlines, a searchable table with the 90/30-day alert dates, and a correction form that reschedules the alerts. |
 
+![Live pipeline: a sample lease goes from upload to approved in 23 seconds](docs/images/pipeline.png)
+
+*A sample lease goes from upload to approved in 23 seconds, with its renewal alerts scheduled.*
+
 1. **Upload & track:** drag in a PDF or click **Run** next to a built-in sample. A live tracker follows the
    lease through Uploaded → Malware scan → Read & OCR → Mask PII → AI extraction → Human review → Approved.
 2. **Review queue:** fix anything wrong and approve. The approval goes through the IAM-authenticated API.
